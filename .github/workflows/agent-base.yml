@@ -16,23 +16,37 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: build
-        run: docker build -t agent-base:ci images/agent-base
+        run: docker build -t agent-base:ci images/agent-base 2>&1 | tail -40 | sed 's/^/::notice::/' ; test "${PIPESTATUS[0]}" = 0
       - name: contract (uid 1500, /sandbox writable, tools and SDKs present, tini entrypoint)
         run: |
-          docker run --rm agent-base:ci agent-info | tee info.txt
+          docker run --rm agent-base:ci agent-info | tee info.txt | sed 's/^/::notice::/'
           grep -q '^user: 1500:1500' info.txt
           ! grep -q MISSING info.txt
           docker run --rm agent-base:ci sh -c 'touch /sandbox/x && rm /sandbox/x'
           test "$(docker inspect -f '{{json .Config.Entrypoint}}' agent-base:ci)" = '["/usr/bin/tini","--"]'
           test "$(docker inspect -f '{{.Config.User}}' agent-base:ci)" = '1500:1500'
           cat info.txt >> "$GITHUB_STEP_SUMMARY"
-      - name: scan (fail on fixable HIGH/CRITICAL)
+      - name: scan
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: agent-base:ci
           severity: HIGH,CRITICAL
           ignore-unfixed: true
-          exit-code: "1"
+          format: json
+          output: trivy.json
+          exit-code: "0"
+      - name: gate (fail on fixable HIGH/CRITICAL, one annotation per finding)
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          d = json.load(open("trivy.json")); bad = []
+          for r in d.get("Results", []):
+              for v in r.get("Vulnerabilities") or []:
+                  bad.append(f"{v['VulnerabilityID']} {v['Severity']} {v['PkgName']} {v.get('InstalledVersion')} -> {v.get('FixedVersion')} ({r.get('Target')})")
+          for b in bad: print(f"::error::{b}")
+          print(f"{len(bad)} fixable HIGH/CRITICAL")
+          sys.exit(1 if bad else 0)
+          PY
       - name: SBOM
         uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with: { image: "agent-base:ci", format: spdx-json, output-file: agent-base.spdx.json }

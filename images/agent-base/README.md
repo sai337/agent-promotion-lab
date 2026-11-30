@@ -4,7 +4,7 @@ One base image for every agent, in every zone and both runtimes.
 
 | What | Detail |
 |---|---|
-| Base | `python:3.13-slim-bookworm` (pin by digest before prod) |
+| Base | `python:3.13-slim` + `apt-get upgrade` (pin by digest before prod); pip removed after install, use `uv` |
 | OS tools | tini, curl, git, jq, procps, unzip, ca-certificates |
 | Python toolkit (hash-locked) | anthropic, openai, mcp, httpx, requests, pydantic, pyyaml, tenacity, OpenTelemetry SDK + OTLP/HTTP exporter, uv |
 | User | `agent` uid/gid 1500, no login shell, writable `/sandbox` and `/app` |

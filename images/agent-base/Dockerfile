@@ -2,7 +2,7 @@
 # and both runtimes (NVIDIA OpenShell sandboxes, CNCF Agent Substrate actors).
 # Contract the runtimes rely on: non-root uid/gid 1500 "agent", writable /sandbox, long-running CMD.
 # Pin the base by digest in your registry before prod (platform.yaml enforces digests in prod zones).
-ARG PYTHON_IMAGE=python:3.13-slim-bookworm
+ARG PYTHON_IMAGE=python:3.13-slim
 FROM ${PYTHON_IMAGE}
 
 LABEL org.opencontainers.image.title="agent-base" \
@@ -18,6 +18,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
 
 # OS tools an agent typically shells out to. No compilers, no package manager caches left behind.
 RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
  && apt-get install -y --no-install-recommends ca-certificates curl git jq tini procps unzip \
  && rm -rf /var/lib/apt/lists/*
 
@@ -25,7 +26,10 @@ RUN apt-get update \
 COPY requirements.txt /tmp/requirements.txt
 RUN pip install --require-hashes -r /tmp/requirements.txt \
  && rm -f /tmp/requirements.txt \
- && python -c "import anthropic, openai, mcp, httpx, opentelemetry.sdk, yaml; print('toolkit ok')"
+ && python -c "import anthropic, openai, mcp, httpx, opentelemetry.sdk, yaml; print('toolkit ok')" \
+ && python -m pip uninstall -y pip >/dev/null \
+ && rm -rf /usr/local/lib/python3*/ensurepip
+# pip is removed (with its vendored libraries) after install; agents install extras with uv.
 
 # Non-root agent user and the writable work dirs the runtimes expect.
 RUN groupadd --gid 1500 agent \
