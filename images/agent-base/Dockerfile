@@ -41,5 +41,6 @@ RUN chmod 0755 /usr/local/bin/agent-info
 
 WORKDIR /sandbox
 USER 1500:1500
-ENTRYPOINT ["/usr/bin/tini", "--"]
+# No ENTRYPOINT: sandbox runtimes (OpenShell supervisor, Substrate ateom) own PID 1 and inject their own init.
+# On plain Kubernetes, run with: command: ["/usr/bin/tini", "--"]
 CMD ["sleep", "infinity"]

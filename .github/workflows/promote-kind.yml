@@ -37,7 +37,9 @@ jobs:
       - run: pip install -e '.[test]'
       - run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
       - name: sbx -> staging -> canary -> prod
-        run: bash e2e/promote-kind.sh
+        run: |
+          set -o pipefail
+          bash e2e/promote-kind.sh 2>&1 | tee promote.log || { tail -40 promote.log | sed 's/^/::error::/'; exit 1; }
       - name: Summary
         if: always()
         run: |

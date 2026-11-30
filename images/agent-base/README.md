@@ -8,7 +8,7 @@ One base image for every agent, in every zone and both runtimes.
 | OS tools | tini, curl, git, jq, procps, unzip, ca-certificates |
 | Python toolkit (hash-locked) | anthropic, openai, mcp, httpx, requests, pydantic, pyyaml, tenacity, OpenTelemetry SDK + OTLP/HTTP exporter, uv |
 | User | `agent` uid/gid 1500, no login shell, writable `/sandbox` and `/app` |
-| Entrypoint | `tini --`, default `sleep infinity` (OpenShell sandboxes need a long-running process) |
+| Entrypoint | none (the sandbox runtime owns PID 1); `tini` is installed for plain pods; default `sleep infinity` |
 | Check | `agent-info` prints user, tools and package versions |
 
 Build on a laptop and load into kind:
