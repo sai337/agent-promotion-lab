@@ -6,6 +6,7 @@ Everything needed to publish the write-up for this repo.
 |---|---|
 | [ARTICLE.md](ARTICLE.md) | Medium-ready article (front matter has title, subtitle, tags) |
 | [LINKEDIN.md](LINKEDIN.md) | One-line post + a longer variant |
+| [sbx-to-prod.md](sbx-to-prod.md) | Draft article: sandbox to prod, from the three labs' kind results (EKS run still to do) |
 | [images/architecture.png](images/architecture.png) | Hero image / architecture |
 | [images/results.png](images/results.png) | Results card |
 | [images/flow.png](images/flow.png) | End-to-end request flow |
