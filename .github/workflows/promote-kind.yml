@@ -4,6 +4,8 @@ name: promote-kind
 on:
   push:
     branches: [main]
+  pull_request:
+    paths: [images/**, examples/**, e2e/**, app/**, config/**, .github/workflows/promote-kind.yml]
   workflow_dispatch:
     inputs:
       open_pr:
@@ -35,7 +37,9 @@ jobs:
       - run: pip install -e '.[test]'
       - run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
       - name: sbx -> staging -> canary -> prod
-        run: bash e2e/promote-kind.sh
+        run: |
+          set -o pipefail
+          bash e2e/promote-kind.sh 2>&1 | tee promote.log || { tail -40 promote.log | sed 's/^/::error::/'; exit 1; }
       - name: Summary
         if: always()
         run: |

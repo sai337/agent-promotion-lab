@@ -1,8 +1,8 @@
-# package-advisor agent image. Stdlib only: no dependencies to vet.
-FROM python:3.13-slim
-RUN groupadd --gid 1500 agent && useradd --uid 1500 --gid agent --create-home agent \
-    && install -d -o agent -g agent /sandbox /app
-COPY advisor.py /app/advisor.py
+# package-advisor agent image, built on the shared agent-base (images/agent-base).
+# Local/kind: BASE=agent-base:dev (make base-image). Registry: BASE=ghcr.io/sai337/agent-base@sha256:...
+ARG BASE=agent-base:dev
+FROM ${BASE}
+COPY --chown=agent:agent advisor.py /app/advisor.py
 WORKDIR /sandbox
-USER agent
+USER 1500:1500
 CMD ["sleep", "infinity"]
