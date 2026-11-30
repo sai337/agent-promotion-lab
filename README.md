@@ -1,5 +1,7 @@
 # agent-promotion-lab
 
+> Platform plan (sbx to prod, both runtimes, identity, gateway, EKS security, gates, battle tests): [docs/PLATFORM-PLAN.md](docs/PLATFORM-PLAN.md). Kiro tasks: [.kiro/specs/agent-platform-e2e/tasks.md](.kiro/specs/agent-platform-e2e/tasks.md).
+>
 > Running it on your laptop? Follow [docs/LAPTOP-RUNBOOK.md](docs/LAPTOP-RUNBOOK.md) (platform, promotion, Substrate, vLLM CPU/GPU, in order).
 >
 > New here? Read [docs/GUIDE.md](docs/GUIDE.md) first: the whole project in plain words, every component, every flow, every command, and how logs and metrics get out. For tomorrow's EKS run, follow [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
