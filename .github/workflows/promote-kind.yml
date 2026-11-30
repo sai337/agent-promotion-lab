@@ -4,6 +4,8 @@ name: promote-kind
 on:
   push:
     branches: [main]
+  pull_request:
+    paths: [images/**, examples/**, e2e/**, app/**, config/**, .github/workflows/promote-kind.yml]
   workflow_dispatch:
     inputs:
       open_pr:

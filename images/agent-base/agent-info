@@ -1,0 +1,11 @@
+#!/bin/sh
+# Prints what this image contains. Used by CI and by `kubectl exec ... agent-info` in any zone.
+set -e
+echo "user: $(id -u):$(id -g)  home: $HOME  cwd: $(pwd)"
+python3 --version
+for b in curl git jq uv tini; do printf '%s: ' "$b"; command -v "$b" >/dev/null && echo ok || echo MISSING; done
+python3 - <<'PY'
+import importlib.metadata as m
+for p in ["anthropic","openai","mcp","httpx","requests","pydantic","pyyaml","tenacity","opentelemetry-sdk"]:
+    print(f"{p}=={m.version(p)}")
+PY

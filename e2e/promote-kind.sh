@@ -36,7 +36,9 @@ OSLAB_OUT="$WORK/suite" bash "$LAB/e2e/run.sh"
 ctl suite "$B" --results "$WORK/suite/results.json"
 
 log "agent image"
-docker build -q -t package-advisor:ci examples/package-advisor/agent
+docker build -q -t agent-base:dev images/agent-base
+docker run --rm agent-base:dev agent-info
+docker build -q --build-arg BASE=agent-base:dev -t package-advisor:ci examples/package-advisor/agent
 kind load docker-image package-advisor:ci --name "${KIND_CLUSTER_NAME:-oslab}"
 
 sandbox() { # name bundle zone
