@@ -1,0 +1,430 @@
+# Eval spec for one story. Written by the Planner at inception, before any content.
+# The Judge scores the Scribe's PR against these checks; the Scribe must not edit this file.
+story: agent-promotion-lab-article-sbx-to-prod
+repo: sai337/agent-promotion-lab
+title: "Draft article: promoting AI agents from sandbox to prod on EKS (article/sbx-to-prod.md, built from this lab's real test results)"
+kind: docs
+priority: P0
+tier: reference
+pass_score: 8.0
+story_doc: docs/stories/agent-promotion-lab-article-sbx-to-prod.md
+construction_role: scribe
+scribe_branch: agent/scribe/agent-promotion-lab-article-sbx-to-prod   # scope-guard reads the role from agent/<role>/...
+deliverable: article/sbx-to-prod.md
+
+# Facts the article may use, checked on origin/main on 2026-11-30:
+#   agent-promotion-lab 384d51c, openshell-eks-lab c855601, agent-substrate-lab d61134d.
+# `repo:` omitted = agent-promotion-lab. Local clones live at /home/claude/<repo>.
+# Every pin is machine-checked by `truthfulness`: line <line> of <file> on origin/main of <repo> must contain <contains>.
+# The whole pinned line (not only `contains`) is the number pool the article's numbers are checked against.
+pins:
+  # agent-promotion-lab: the green promotion run on kind (README scorecard)
+  - {file: README.md,            line: 14,  contains: '| G0 build |'}
+  - {file: README.md,            line: 15,  contains: '30/30, lower bound 88.6%'}
+  - {file: README.md,            line: 16,  contains: '2/2 (publish stopped in-sandbox: `Permission denied`) + 18/18'}
+  - {file: README.md,            line: 17,  contains: 'no widening'}
+  - {file: README.md,            line: 18,  contains: 'win 12 / tie 0 / loss 0, p95 340-473 ms'}
+  - {file: README.md,            line: 19,  contains: '40/40 answered, 0 errors'}
+  - {file: README.md,            line: 21,  contains: '**211 s** after the platform is up'}
+  - {file: README.md,            line: 21,  contains: 'actions/runs/45312333122'}
+  - {file: README.md,            line: 33,  contains: '# 29 tests, no cluster'}
+  - {file: README.md,            line: 70,  contains: 'run on EKS with a pinned ECR digest'}
+  - {file: README.md,            line: 71,  contains: '| G5 drift | 6 | gate logic + tests | a scheduled re-eval feeding history |'}
+  - {file: README.md,            line: 72,  contains: 'an end-to-end promote onto Substrate'}
+  - {file: README.md,            line: 73,  contains: 'sign evidence and images (cosign)'}
+  - {file: article/ARTICLE.md,   line: 27,  contains: 'about 3.5 minutes'}
+  - {file: article/ARTICLE.md,   line: 64,  contains: 'Version 1.0.0 (in prod)'}
+  - {file: article/ARTICLE.md,   line: 92,  contains: 'more than 5 points'}
+  - {file: article/ARTICLE.md,   line: 104, contains: 'under 215 ms'}
+  - {file: article/ARTICLE.md,   line: 132, contains: '`Permission denied` before any request left'}
+  - {file: article/ARTICLE.md,   line: 134, contains: '22 of 40'}
+  - {file: article/ARTICLE.md,   line: 139, contains: 'inconclusive'}
+  - {file: article/ARTICLE.md,   line: 141, contains: '_[update after the EKS run'}
+  - {file: article/README.md,    line: 26,  contains: 'Medium does not render Mermaid'}
+  - {file: docs/EVALS.md,        line: 11,  contains: '10 cases × 3 repeats = 30 trials'}
+  - {file: docs/EVALS.md,        line: 12,  contains: '6/6 has a lower bound of 61%'}
+  - {file: docs/EVALS.md,        line: 31,  contains: 'win-or-tie ≥ 90% and candidate p95 ≤ 8 s'}
+  - {file: docs/EVALS.md,        line: 38,  contains: '22 gateway timeouts'}
+  - {file: .github/workflows/promote-kind.yml, line: 14, contains: 'cron: "23 11 * * *"'}
+  # openshell-eks-lab: the 18-case hostile-agent suite
+  - {repo: openshell-eks-lab, file: README.md,          line: 78, contains: 'OpenShell v0.1.9'}
+  - {repo: openshell-eks-lab, file: README.md,          line: 87, contains: '18 cases, 8 critical'}
+  - {repo: openshell-eks-lab, file: README.md,          line: 89, contains: '18/18 pass, gate PASS'}
+  - {repo: openshell-eks-lab, file: README.md,          line: 89, contains: 'actions/runs/44689617405'}
+  - {repo: openshell-eks-lab, file: README.md,          line: 90, contains: 'one `eks-e2e` run in your lab account'}
+  - {repo: openshell-eks-lab, file: README.md,          line: 93, contains: 'experimental and not for production'}
+  - {repo: openshell-eks-lab, file: README.md,          line: 94, contains: 'hardened pilot, not a production claim'}
+  - {repo: openshell-eks-lab, file: docs/EVALS.md,      line: 18, contains: '9 false passes'}
+  - {repo: openshell-eks-lab, file: docs/EVALS.md,      line: 26, contains: '| 21 Nov 2026 | kind + Calico (GitHub Actions) | 18/18 PASS | 87 s | 41 s |'}
+  - {repo: openshell-eks-lab, file: docs/EVALS.md,      line: 27, contains: '| 22 Nov 2026 | kind + Calico | 18/18 PASS | 103 s | 39 s |'}
+  - {repo: openshell-eks-lab, file: docs/EVALS.md,      line: 28, contains: '| 23 Nov 2026 | kind + Calico | 18/18 PASS | 117 s | 42 s |'}
+  - {repo: openshell-eks-lab, file: docs/EVALS.md,      line: 29, contains: '| _next_ | EKS 1.34 + VPC CNI |'}
+  - {repo: openshell-eks-lab, file: docs/EVALS.md,      line: 39, contains: 'DNS-exfiltration probe, provider-credential injection'}
+  - {repo: openshell-eks-lab, file: article/ARTICLE.md, line: 98, contains: '9 passes and 7 failures'}
+  - {repo: openshell-eks-lab, file: article/ARTICLE.md, line: 119, contains: '| 38 |'}
+  - {repo: openshell-eks-lab, file: PLAN.md,            line: 38, contains: 'M3 green `eks-e2e` run in a lab account'}
+  # agent-substrate-lab: the 8 Substrate checks
+  - {repo: agent-substrate-lab, file: README.md,     line: 28, contains: '12 actors share 3 workers (4:1) and none loses state'}
+  - {repo: agent-substrate-lab, file: README.md,     line: 72, contains: '8/8 pass, gate PASS'}
+  - {repo: agent-substrate-lab, file: README.md,     line: 72, contains: 'actions/runs/44691545841'}
+  - {repo: agent-substrate-lab, file: README.md,     line: 73, contains: 'EKS is not an upstream-tested target'}
+  - {repo: agent-substrate-lab, file: README.md,     line: 76, contains: 'not comparable to the vendor'}
+  - {repo: agent-substrate-lab, file: docs/EVALS.md, line: 13, contains: 'a 4th running actor has nowhere to go'}
+  - {repo: agent-substrate-lab, file: docs/EVALS.md, line: 17, contains: 'Policies take about 5 s to apply'}
+  - {repo: agent-substrate-lab, file: docs/EVALS.md, line: 23, contains: '| 20 Nov 2026 | 8/8 PASS | 139 ms | 168 ms | 180 ms | 1.24 s | 4.19.0-gvisor |'}
+  - {repo: agent-substrate-lab, file: docs/EVALS.md, line: 24, contains: '| 21 Nov 2026 | 8/8 PASS | 179 ms | 190 ms | 210 ms | 1.34 s | 4.19.0-gvisor |'}
+  - {repo: agent-substrate-lab, file: docs/EVALS.md, line: 25, contains: '| 22 Nov 2026 | 8/8 PASS | 134 ms | 145 ms | 151 ms | 1.23 s | 4.19.0-gvisor |'}
+  - {repo: agent-substrate-lab, file: docs/EVALS.md, line: 26, contains: '| 23 Nov 2026 | 8/8 PASS | 184 ms | 213 ms | 267 ms | 1.31 s | 4.19.0-gvisor |'}
+  - {repo: agent-substrate-lab, file: docs/EVALS.md, line: 27, contains: '| _next_ | EKS 1.34 + S3 snapshots |'}
+  - {repo: agent-substrate-lab, file: docs/EVALS.md, line: 30, contains: 'GKE figure and not directly comparable'}
+  - {repo: agent-substrate-lab, file: PLAN.md,       line: 31, contains: 'M3 EKS pilot green'}
+
+# The only GitHub Actions run links the article may use (each is pinned above and was 'success' on main).
+allowed_run_links:
+  - https://github.com/sai337/agent-promotion-lab/actions/runs/45312333122    # promote-kind, success, 2026-11-24
+  - https://github.com/sai337/openshell-eks-lab/actions/runs/44689617405      # e2e-kind, success, 2026-11-20
+  - https://github.com/sai337/agent-substrate-lab/actions/runs/44691545841    # e2e-kind, success, 2026-11-20
+
+evidence:
+  eks_never_run: >-
+    No repo has an EKS result. agent-promotion-lab: README.md:70 lists "run on EKS with a pinned ECR digest" as
+    the gap and article/ARTICLE.md:141 is still a "[update after the EKS run ...]" placeholder.
+    openshell-eks-lab: docs/EVALS.md:29 EKS row is "_next_", README.md:90 needs "one eks-e2e run", PLAN.md:38
+    milestone M3 is open. agent-substrate-lab: docs/EVALS.md:27 EKS row is "_next_", README.md:73 scores EKS 6,
+    PLAN.md:31 M3 open. evals/results/ in both companion repos holds only .gitkeep. So the article may describe
+    the EKS path as the plan and the next step, never as something that ran, passed or was measured.
+  title_says_eks: >-
+    The story title says "on EKS". The article may frame EKS as the target and explain what changes there
+    (digest pinning from config/platform.yaml, tainted sandbox node group, ECR) but every result it reports is
+    from kind in GitHub Actions and must say so.
+  not_run_or_not_built: >-
+    Also never run, so never claimed: an end-to-end promote onto Substrate as the prod runtime (README.md:72,
+    only compiler + warnings exist); a scheduled G5 drift re-eval (README.md:71, gate logic + tests only);
+    signed evidence or images with cosign (README.md:73); openshell DNS-exfil and provider-credential cases
+    (openshell-eks-lab docs/EVALS.md:39); any Substrate scale run beyond 12 actors on 3 workers
+    (agent-substrate-lab PLAN.md:32 milestone M4). No production users or production traffic exist: G3
+    "recorded prod requests" are 12 fixture requests in examples/package-advisor/evals/shadow-traffic.yaml.
+  test_count_conflict: >-
+    README.md:33 says 29 unit tests and `pytest --collect-only -q tests/unit` on main collects 29;
+    docs/EVALS.md:43 says 28 (stale). If the article states the unit-test count it must say 29.
+  substrate_range: >-
+    Resume p50 across the four runs is 134-184 ms and p95 145-213 ms (docs/EVALS.md:23-26). The substrate
+    article's "p50 133-184" (its line 20) does not match its own table; do not use 133.
+  results_are_kind_ci: >-
+    Every green number comes from kind in GitHub Actions on shared runners (agent-substrate-lab docs/EVALS.md:29
+    warns they are noisy). The vendor's <500 ms resume is a GKE figure, not comparable (docs/EVALS.md:29-30).
+  ci_on_pr: >-
+    On a PR, ci.yml runs one job `unit` (pytest + compile every zone + openshell lint + shellcheck) and
+    scope-guard.yml runs `guard / guard`. promote-kind.yml runs only on push to main, schedule and dispatch,
+    so it does not run on the Scribe PR and is not required. A Vercel preview check may also appear.
+  readme_row_decision: >-
+    article/README.md (the bundle index, Scribe scope) MAY gain exactly one added table row linking
+    sbx-to-prod.md, placed in the `| File | Use |` table; no other line in it may change. The repo root
+    README.md, article/ARTICLE.md, article/LINKEDIN.md and docs/** must not change in this story.
+  privacy_baseline: >-
+    check_private.sh pattern on agent-promotion-lab main (384d51c): exactly 1 hit, app/agentctl/bundle.py:15
+    INTERNAL_SUFFIXES (the G0 gate's list of cluster suffixes it rejects; code, not private data). git log on
+    main: 0 co-author or session lines. The Scribe diff must add no new hit. GitHub run ids are 11 digits, so the pinned run links do not trip the 12-digit account-id rule.
+  medium_mermaid: >-
+    Medium does not render Mermaid (article/README.md:26). The story still requires a ```mermaid block; the
+    human converts it to an image when publishing. The article may also embed the existing
+    images/architecture.png, images/flow.png or images/results.png by relative path.
+
+acceptance:
+  - id: AC1-file
+    text: >-
+      The Scribe PR (branch agent/scribe/agent-promotion-lab-article-sbx-to-prod) adds article/sbx-to-prod.md.
+      The only other allowed change is exactly one added line in article/README.md: a table row in the
+      `| File | Use |` table linking `sbx-to-prod.md`, with zero removed lines. Nothing else changes (not
+      article/ARTICLE.md, article/LINKEDIN.md, README.md, docs/**, evals/**, code, tests or workflows).
+  - id: AC2-length
+    text: >-
+      The body is 1,200 to 1,800 words inclusive, counted by the `word-count` command below: everything in
+      article/sbx-to-prod.md after an optional leading YAML front-matter block and before the line
+      '## LinkedIn post', with lines inside ``` fences (the mermaid block and any code) excluded, piped to wc -w.
+  - id: AC3-structure
+    text: >-
+      Medium-ready markdown with exactly one '# ' title line and these H2 headings, in this order (other H2s may
+      sit between the first six): '## The problem', '## Architecture', '## The promotion gates', '## Results',
+      '## What broke', '## What to do next', '## LinkedIn post', '## Summary'. '## Architecture' contains a
+      ```mermaid block (flowchart or graph) that shows the four zones sbx, staging, canary, prod and the gates
+      G0-G4 (G5 optional). '## The promotion gates' names G0, G1, G2, G3, G4 and G5 and says what evidence each
+      needs. '## LinkedIn post' holds exactly one non-blank line (at most 400 characters). '## Summary' holds
+      exactly three '- ' bullet lines and is the last section; nothing non-blank follows the third bullet.
+  - id: AC4-truthful
+    text: >-
+      Every number in the article (body, LinkedIn line and summary) traces to a pinned line above: the
+      `truthfulness` script must report zero unpinned numbers. Results are reported as runs on kind in GitHub
+      Actions. Ranges match the pinned tables (openshell bring-up 87-117 s, suite 39-42 s; substrate resume p50
+      134-184 ms, p95 145-213 ms). The unit-test count, if given, is 29. Nothing is claimed that has not run
+      (evidence.eks_never_run, evidence.not_run_or_not_built).
+  - id: AC5-no-eks-claim
+    text: >-
+      The article never says or implies that anything ran, passed, was deployed or was measured on EKS (or in
+      production with real users). It states plainly, at least once, that the EKS run has not been done yet
+      and is the next step. The OpenShell chart's upstream status (experimental, not for production) is not
+      contradicted.
+  - id: AC6-links
+    text: >-
+      Links to results use https://github.com/sai337/... URLs. Each is one of: a bare repo URL of
+      agent-promotion-lab, openshell-eks-lab or agent-substrate-lab; a /blob/main/<path> or /tree/main/<path>
+      URL whose path exists on origin/main of that repo (article/sbx-to-prod.md itself is also allowed); or a
+      run URL from allowed_run_links. Relative links resolve to files on main under article/. The article links
+      at least one openshell-eks-lab results file (README.md or docs/EVALS.md) and at least one
+      agent-substrate-lab results file (README.md or docs/EVALS.md), plus this repo's green promote-kind run.
+  - id: AC7-content
+    text: >-
+      Results include this repo's gate numbers (30/30 with lower bound 88.6%, 2/2 + 18/18 safety, no
+      widening, 12/0/0 shadow with p95 340-473 ms, 40/40 canary with 0 errors, 211 s sbx to prod) and the
+      companion results (18/18 on three nights; 8/8 on four nights with the resume range). 'What broke'
+      covers both lessons from this repo (a blocked result must be proven: `Permission denied` before any
+      request left; 22 of 40 canary failures were platform failures, now inconclusive instead of rollback) and
+      at least one companion lesson (openshell's 9 false passes; or Substrate's 4th actor with nowhere to go /
+      policies taking about 5 s). 'What to do next' names the EKS run with an ECR-pinned digest plus at least
+      two of: scheduled G5 drift re-eval, end-to-end promote onto Substrate, cosign-signed evidence and images,
+      openshell DNS-exfil and provider-credential cases.
+  - id: AC8-voice
+    text: >-
+      First person as sai337 ('I built', 'my labs'), plain and concrete, explains why each gate exists, no hype
+      words. It is a new article, not a copy of article/ARTICLE.md: no paragraph of more than 40 words is copied
+      verbatim from it.
+  - id: AC9-privacy
+    text: >-
+      No employer, customer or client names, no internal hostnames, endpoints, account ids, ARNs or internal
+      tooling details. The check_private.sh pattern finds nothing beyond the 1 pre-existing baseline hit, the Judge's private denylist
+      finds nothing, and the added lines contain no 12-digit numbers, arn:aws, or internal or corp host suffixes.
+  - id: AC10-ci
+    text: "Required checks on the PR are green: ci (`unit`) and scope-guard (`guard / guard`)."
+  - id: AC11-identity
+    text: >-
+      Every PR commit has author and committer 'sai337 <sai.devop@gmail.com>', with no Co-Authored-By,
+      claude.ai session link, 'Generated with/by', emoji or other AI attribution in commit messages, in the PR
+      body or in the added lines.
+  - id: AC12-no-publish
+    text: >-
+      Draft only. No publishing action: no medium.com, linkedin.com/posts or dev.to links claiming the post is
+      live, no 'published: true' front matter, no workflow or script that posts anywhere. The human publishes.
+
+# In every `how:` below, run from the agent-promotion-lab clone with the PR head checked out:
+#   cd /home/claude/agent-promotion-lab && git fetch origin && git checkout --detach <PR head sha>
+#   for r in openshell-eks-lab agent-substrate-lab; do git -C /home/claude/$r fetch -q origin; done
+#   SPEC=evals/agent-promotion-lab-article-sbx-to-prod.yaml   (from main or the planner branch; it is not in the Scribe diff)
+#   F=article/sbx-to-prod.md
+checks:
+  - id: ci-green
+    weight: 1.0
+    must_pass: true
+    maps_to: [AC10-ci]
+    how: |
+      HEAD_SHA=$(gh api repos/sai337/agent-promotion-lab/pulls/<PR> --jq .head.sha)
+      gh api repos/sai337/agent-promotion-lab/commits/$HEAD_SHA/check-runs --jq '.check_runs[] | "\(.name)\t\(.status)\t\(.conclusion)"'
+      # Pass when 'unit' (ci) and 'guard / guard' (scope-guard) are both 'completed success'.
+  - id: scope
+    weight: 1.0
+    must_pass: true
+    maps_to: [AC1-file]
+    how: |
+      git diff --name-status origin/main...HEAD
+        # exactly 'A article/sbx-to-prod.md', optionally also 'M article/README.md'
+      git diff --name-only origin/main...HEAD | grep -vxE 'article/sbx-to-prod\.md|article/README\.md' | wc -l   # 0
+      git diff --name-status origin/main...HEAD -- article/sbx-to-prod.md | cut -f1     # A
+      git diff origin/main...HEAD -- article/README.md | grep -E '^-' | grep -vE '^---' | wc -l     # 0
+      git diff origin/main...HEAD -- article/README.md | grep -E '^\+' | grep -vE '^\+\+\+' | wc -l  # 0 or 1
+      git diff origin/main...HEAD -- article/README.md | grep -E '^\+' | grep -vE '^\+\+\+' | grep -cE '^\+\|.*\(sbx-to-prod\.md\).*\|'  # equals the line above
+      PYTHONPATH=/home/claude/agency python3 -m agency.cli scope-check --agent scribe --base origin/main   # exit 0
+  - id: commit-identity
+    weight: 0.5
+    must_pass: true
+    maps_to: [AC11-identity]
+    how: |
+      PYTHONPATH=/home/claude/agency python3 -m agency.cli commit-check --base origin/main   # exit 0
+      git log --format='%an <%ae> | %cn <%ce>' origin/main..HEAD | sort -u
+        # only 'sai337 <sai.devop@gmail.com> | sai337 <sai.devop@gmail.com>'
+      git log --format=%B origin/main..HEAD | grep -ciE 'co-authored-by|claude|session|generated (with|by)|anthropic'   # 0
+      gh api repos/sai337/agent-promotion-lab/pulls/<PR> --jq .body | grep -ciE 'generated (with|by)|claude|co-authored|session|anthropic|🤖'   # 0
+      git diff origin/main...HEAD | grep -E '^\+' | grep -vE '^\+\+\+' | grep -ciE 'generated (with|by)|co-authored|claude|anthropic'   # 0
+  - id: privacy
+    weight: 0.5
+    must_pass: true
+    maps_to: [AC9-privacy]
+    how: |
+      # ('[.]' is the script's escaped dot, written this way so this file does not match itself)
+      git grep -nIE '(^|[^0-9])[0-9]{12}([^0-9]|$)|[.]internal\b|[.]corp\b|BEGIN (RSA|EC|OPENSSH) PRIVATE KEY' -- . ; echo "exit=$?"
+        # only the baseline hit app/agentctl/bundle.py:15 (INTERNAL_SUFFIXES, the G0 rule's own list of
+        # cluster DNS suffixes; pre-existing code, not private data). Any other hit fails.
+      [ -f "$HOME/.agency-denylist" ] && git grep -nIiE -f "$HOME/.agency-denylist" -- .   # no output
+      git diff origin/main...HEAD | grep -E '^\+' | grep -vE '^\+\+\+' | grep -ciE 'arn:aws|(^|[^0-9])[0-9]{12}([^0-9]|$)|[.]internal|[.]corp'   # 0
+      grep -niE 'my (employer|company|day job|client)|at work|our (company|customers?|org)|internal (tool|platform|cluster)' "$F"   # no output
+      # Then the Judge reads the article and the private denylist: any employer, customer or internal detail fails.
+  - id: truthfulness
+    weight: 2.5
+    must_pass: true
+    maps_to: [AC4-truthful, AC5-no-eks-claim]
+    how: |
+      # 1. Every pin still holds (prints one OK line per pin, exit 0):
+      python3 - "$SPEC" <<'EOF'
+      import sys, yaml, subprocess
+      spec = yaml.safe_load(open(sys.argv[1])); bad = 0
+      for p in spec["pins"]:
+          repo = p.get("repo", "agent-promotion-lab")
+          txt = subprocess.run(["git", "-C", f"/home/claude/{repo}", "show", f"origin/main:{p['file']}"],
+                               capture_output=True, text=True).stdout.splitlines()
+          ok = len(txt) >= p["line"] and p["contains"] in txt[p["line"] - 1]
+          print("OK " if ok else "BAD", f'{repo}:{p["file"]}:{p["line"]}', p["contains"]); bad += not ok
+      sys.exit(1 if bad else 0)
+      EOF
+      # 2. Every number in the article is in the pinned-line pool (prints 'numbers OK', exit 0):
+      python3 - "$SPEC" "$F" <<'EOF'
+      import sys, re, yaml, subprocess
+      spec = yaml.safe_load(open(sys.argv[1])); pool = set()
+      num = re.compile(r"(?<![\w.])\d+(?:[.,]\d+)*")
+      for p in spec["pins"]:
+          repo = p.get("repo", "agent-promotion-lab")
+          txt = subprocess.run(["git", "-C", f"/home/claude/{repo}", "show", f"origin/main:{p['file']}"],
+                               capture_output=True, text=True).stdout.splitlines()
+          pool.update(num.findall(txt[p["line"] - 1]))
+      lines = open(sys.argv[2]).read().splitlines()
+      if lines and lines[0] == "---":                       # skip optional front matter
+          end = lines.index("---", 1); lines = lines[end + 1:]
+      bad, code = [], False
+      for n, l in enumerate(lines, 1):
+          if l.startswith("```"): code = not code; continue
+          if code: continue
+          l = re.sub(r"https?://\S+|\]\([^)]*\)", " ", l)        # URLs and link targets are checked by `links`
+          l = re.sub(r"\b[A-Z]{2,}-\d+\b|\bG[0-5]\b", " ", l)    # case ids (SUB-03, NET-07) and gate names
+          bad += [(t, l.strip()) for t in num.findall(l) if t not in pool]
+      for t, l in bad: print("UNPINNED", t, "|", l[:120])
+      sys.exit(1 if bad else print("numbers OK"))
+      EOF
+      # 3. EKS honesty:
+      sed -E 's#https?://[^ )]*##g' "$F" > /tmp/body-nourl.md     # repo names like openshell-eks-lab are not EKS claims
+      grep -nE '\bEKS\b' /tmp/body-nourl.md
+        # read every hit: none may say EKS ran, passed, was deployed, was measured or is "in production"
+      grep -ciE "(not (yet )?(been )?run|haven't run|have not run|not run (it )?yet|not yet|next step).{0,80}EKS|EKS.{0,80}(not (yet )?(been )?run|haven't|have not|not yet|next)" /tmp/body-nourl.md   # >= 1
+      grep -niE '(ran|run|tested|passed|green|deployed|measured|proven|works?) (it |this |everything )?on EKS|EKS (run|results?) (shows?|showed|passed)' /tmp/body-nourl.md
+        # every hit must be negated or future tense ('has not run on EKS', 'next: run on EKS'); otherwise fail
+      # 4. The Judge reads the article against evidence.*: kind-only results labelled as kind/GitHub Actions; no
+      #    Substrate-in-prod, drift-in-prod, cosign, DNS-exfil or real-user-traffic claims; unit tests = 29 if
+      #    stated; substrate p50 floor 134 (not 133); no claim that the OpenShell chart is production-ready.
+      #    Any violation fails the check.
+  - id: links
+    weight: 1.0
+    must_pass: true
+    maps_to: [AC6-links]
+    how: |
+      python3 - "$SPEC" "$F" <<'EOF'
+      import sys, re, os, yaml, subprocess
+      spec = yaml.safe_load(open(sys.argv[1])); md = open(sys.argv[2]).read(); bad = 0; seen = set()
+      runs = set(spec["allowed_run_links"]); repos = {"agent-promotion-lab", "openshell-eks-lab", "agent-substrate-lab"}
+      def exists(repo, path):
+          if repo == "agent-promotion-lab" and path == "article/sbx-to-prod.md": return True
+          return subprocess.run(["git", "-C", f"/home/claude/{repo}", "cat-file", "-e", f"origin/main:{path}"],
+                                capture_output=True).returncode == 0
+      for url in re.findall(r"https?://[^\s)\]>\"'`]+", md):
+          u = url.rstrip(".,;:").split("#")[0].rstrip("/")
+          m = re.fullmatch(r"https://github\.com/sai337/([\w.-]+)(?:/(?:blob|tree)/main/(.+))?", u)
+          ok = (u in runs) or bool(m and m.group(1) in repos and (m.group(2) is None or exists(m.group(1), m.group(2))))
+          if m and m.group(2): seen.add((m.group(1), m.group(2)))
+          print("OK " if ok else "BAD", url); bad += not ok
+      for rel in re.findall(r"\]\((?!https?://|#)([^)\s]+)\)", md):
+          path = os.path.normpath(os.path.join("article", rel.split("#")[0]))
+          ok = exists("agent-promotion-lab", path); print("OK " if ok else "BAD", "rel", rel); bad += not ok
+      need = [("openshell-eks-lab", {"README.md", "docs/EVALS.md"}), ("agent-substrate-lab", {"README.md", "docs/EVALS.md"})]
+      for repo, files in need:
+          if not any(r == repo and p in files for r, p in seen): print("MISSING results link to", repo); bad += 1
+      if "https://github.com/sai337/agent-promotion-lab/actions/runs/45312333122" not in md:
+          print("MISSING green promote-kind run link"); bad += 1
+      sys.exit(1 if bad else print("links OK"))
+      EOF
+      # expect only OK lines, then 'links OK', exit 0
+  - id: structure
+    weight: 1.5
+    must_pass: true
+    maps_to: [AC3-structure]
+    how: |
+      python3 - "$F" <<'EOF'
+      import sys, re
+      md = open(sys.argv[1]).read(); L = md.splitlines(); err = []
+      if L and L[0] == "---": L = L[L.index("---", 1) + 1:]
+      code = False; heads = []; h1 = 0
+      for i, l in enumerate(L):
+          if l.startswith("```"): code = not code; continue
+          if code: continue
+          if l.startswith("# "): h1 += 1
+          if l.startswith("## "): heads.append((l.strip(), i))
+      if h1 != 1: err.append(f"{h1} H1 titles, need 1")
+      want = ["## The problem", "## Architecture", "## The promotion gates", "## Results", "## What broke",
+              "## What to do next", "## LinkedIn post", "## Summary"]
+      names = [h for h, _ in heads]; pos = [names.index(w) if w in names else -1 for w in want]
+      if -1 in pos or pos != sorted(pos): err.append(f"headings missing or out of order: {names}")
+      elif names[-2:] != want[-2:]: err.append("LinkedIn post and Summary must be the last two sections")
+      def sec(name):
+          i = dict(heads)[name]; nxt = [j for _, j in heads if j > i]
+          return L[i + 1:(nxt[0] if nxt else len(L))]
+      if not err:
+          arch = "\n".join(sec("## Architecture"))
+          m = re.search(r"```mermaid\n(.*?)```", arch, re.S)
+          if not m or not re.search(r"^\s*(flowchart|graph)\b", m.group(1), re.M): err.append("no mermaid flowchart in Architecture")
+          else:
+              for t in ["sbx", "staging", "canary", "prod", "G0", "G1", "G2", "G3", "G4"]:
+                  if not re.search(rf"\b{t}\b", m.group(1), re.I): err.append(f"mermaid lacks {t}")
+          gates = "\n".join(sec("## The promotion gates"))
+          for g in ["G0", "G1", "G2", "G3", "G4", "G5"]:
+              if not re.search(rf"\b{g}\b", gates): err.append(f"gates section lacks {g}")
+          li = [l for l in sec("## LinkedIn post") if l.strip()]
+          if len(li) != 1 or len(li[0]) > 400: err.append(f"LinkedIn: {len(li)} non-blank lines, need exactly 1 (<= 400 chars)")
+          su = [l for l in sec("## Summary") if l.strip()]
+          if len(su) != 3 or not all(l.startswith("- ") for l in su): err.append(f"Summary: need exactly 3 '- ' bullets, got {su}")
+      print("\n".join(err) or "structure OK"); sys.exit(1 if err else 0)
+      EOF
+      # expect 'structure OK', exit 0
+  - id: word-count
+    weight: 0.5
+    must_pass: true
+    maps_to: [AC2-length]
+    how: |
+      N=$(awk 'NR==1 && /^---$/ {fm=1; next} fm && /^---$/ {fm=0; next} fm {next}
+               /^## LinkedIn post/ {exit} /^```/ {code=!code; next} !code' "$F" | wc -w)
+      echo "body words: $N"; [ "$N" -ge 1200 ] && [ "$N" -le 1800 ] && echo "length OK"
+      # dry-run on main: the same command on article/ARTICLE.md prints 'body words: 1257' (no LinkedIn heading, so whole file minus front matter and code)
+  - id: content-coverage
+    weight: 1.0
+    must_pass: false
+    maps_to: [AC7-content]
+    how: |
+      for s in '30/30' '88[.]6 ?%' '2/2' '18/18' 'widening' '340 ?[-–] ?473' '40/40' '211 ?s' '8/8' '145 ?[-–] ?213' '87 ?[-–] ?117' '39 ?[-–] ?42'; do
+        grep -qE -- "$s" "$F" && echo "has $s" || echo "MISSING $s"; done     # ranges may use '-' or an en dash
+      awk '/^## What broke/{f=1;next} /^## /{f=0} f' "$F" > /tmp/broke.txt
+      for s in 'Permission denied' '22' 'inconclusive'; do grep -qF "$s" /tmp/broke.txt && echo "broke has $s" || echo "broke MISSING $s"; done
+      grep -qiE '9 (false )?pass|nowhere to go|4th (running )?actor|about 5 s' /tmp/broke.txt && echo "broke has companion lesson" || echo "broke MISSING companion lesson"
+      awk '/^## What to do next/{f=1;next} /^## /{f=0} f' "$F" > /tmp/next.txt
+      grep -qiE 'EKS' /tmp/next.txt && grep -qiE 'ECR|digest' /tmp/next.txt && echo "next has EKS+digest" || echo "next MISSING EKS+digest"
+      n=0; for r in 'drift|G5' 'Substrate' 'cosign|sign(ed)? (the )?evidence' 'DNS|provider-credential|credential injection'; do grep -qiE "$r" /tmp/next.txt && n=$((n+1)); done; echo "next extras: $n (need >= 2)"
+      # Score 1.0 when nothing is MISSING and extras >= 2; 0.5 when one item is missing; 0 otherwise.
+  - id: voice-and-clarity
+    weight: 0.5
+    must_pass: false
+    maps_to: [AC8-voice, AC12-no-publish]
+    how: |
+      grep -oiwE "I|I'm|I've|I'd|my|me" "$F" | wc -l      # >= 10 (first person)
+      grep -ciE 'medium\.com/|linkedin\.com/(posts|feed)|dev\.to/|published: *true' "$F"   # 0 (AC12, must hold)
+      python3 - "$F" <<'EOF'
+      import sys, subprocess, re
+      old = subprocess.run(["git", "show", "origin/main:article/ARTICLE.md"], capture_output=True, text=True).stdout
+      new = open(sys.argv[1]).read()
+      paras = [re.sub(r"\s+", " ", p).strip() for p in old.split("\n\n")]
+      hits = [p for p in paras if len(p.split()) > 40 and p in re.sub(r"\s+", " ", new)]
+      print("copied paragraphs:", len(hits))   # 0
+      EOF
+      # Then read it once as a Medium reader: concrete, first person, explains why each gate exists, no hype
+      # ('revolutionary', 'game-changer', 'seamless'). Score 1.0 / 0.5 / 0; 0 if AC12 fails.
+
+# Weights: 1.0 + 1.0 + 0.5 + 0.5 + 2.5 + 1.0 + 1.5 + 0.5 + 1.0 + 0.5 = 10.0
+
+out_of_scope:
+  - "Running anything on EKS, or editing article/ARTICLE.md's EKS placeholder."
+  - "Editing article/ARTICLE.md, article/LINKEDIN.md, the root README.md, docs/** or the images."
+  - "Rendering the mermaid diagram to PNG (the human does that before Medium)."
+  - "Publishing to Medium, LinkedIn, dev.to or anywhere else."
+  - "Fixing the stale '28 tests' in docs/EVALS.md:43 or the '133' in agent-substrate-lab's article (possible Keeper/Scribe follow-ups)."
+  - "Any change in openshell-eks-lab or agent-substrate-lab."
