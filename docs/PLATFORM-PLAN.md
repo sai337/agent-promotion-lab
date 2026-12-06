@@ -138,9 +138,12 @@ egress denies, restarts; Substrate adds resume p95, resume failures, snapshot si
 
 ## 8. Applications on the platform
 
-1. **Webvoy as the shared browser (first application).** Webvoy runs as a service in a `tools` namespace,
-   one isolated browser context per agent session, exposed to agents as MCP through the gateway. Its own egress goes
-   through the firewall allow-list. Every agent in sbx uses it for web tasks; it also hosts the prompt-injection test pages.
+1. **Webvoy as the central browser service (first application).** Webvoy runs as a broker in a `tools` namespace:
+   one shared control plane, but **never one shared browser**. sbx zone: one isolated browser context per session;
+   staging and above: one gVisor browser pod per session from a warm pool. Exposed to agents as MCP through the gateway,
+   egress only through the egress proxy with a per-agent allow-list, every session recorded and tied to the agent's
+   identity, human approval for risky actions, three kill switches. Full design and acceptance checks BR-1..BR-9, GW-1..GW-2:
+   [`BROWSER-GOVERNANCE.md`](BROWSER-GOVERNANCE.md). Why sbx exists next to AgentCore and Vertex AI: [`WHY-SBX.md`](WHY-SBX.md).
 2. **Claude Agent SDK deep-research agent.** Built on agent-base plus the Claude Agent SDK (Anthropic's hosting guide runs it
    as a long-lived process in a container, with Kubernetes manifests in the claude-cookbooks hosting examples).
    It calls Claude through the gateway (`ANTHROPIC_BASE_URL` = gateway), browses with Webvoy, and runs on
