@@ -40,6 +40,12 @@ YAML
   kubectl -n "$ns" rollout status "deployment/$app" --timeout=180s
 done
 
+log "zone namespace $ZNS (Pod Security: restricted)"
+kubectl create namespace "$ZNS" --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+kubectl label namespace "$ZNS" --overwrite platform.sbx/zone=sbx \
+  pod-security.kubernetes.io/enforce=restricted pod-security.kubernetes.io/audit=restricted \
+  pod-security.kubernetes.io/warn=restricted >/dev/null
+
 log "zone chart into $ZNS"
 helm upgrade --install sbx-zone "$ROOT/charts/sbx-zone" -n "$ZNS" \
   -f "$ROOT/charts/sbx-zone/values-kind.yaml" --wait || exit 1

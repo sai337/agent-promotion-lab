@@ -7,7 +7,8 @@ owner: platform
 namespace:
   # Pod Security Admission level enforced on the zone namespace.
   podSecurity: restricted
-  # Set false when the namespace is created outside the chart (helm --create-namespace still works).
+  # true renders the Namespace (with the Pod Security labels) for `helm template | kubectl apply`
+  # or GitOps. With `helm install`, create and label the namespace first; see e2e/zone-smoke.sh.
   manage: false
 
 # The only egress paths an agent pod gets. Everything else is denied.

@@ -1,6 +1,5 @@
-# kind POC: the smoke test creates the namespace and a stand-in gateway and browser.
-namespace:
-  manage: true
+# kind POC. The namespace is created and labelled by e2e/zone-smoke.sh (Helm needs the release
+# namespace to exist before install, so `namespace.manage` is only for `helm template | kubectl apply`).
 agents:
   - name: smoke
     owner: platform
