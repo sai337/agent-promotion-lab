@@ -61,6 +61,48 @@ the per-session mechanism of AgentCore Browser is not stated in what we reviewed
 Pattern: every vendor is converging on per-agent identity + central gateway + registry + isolated sandbox + traces. The
 gap none of them fills for a multi-cloud enterprise is **one promotion policy and evidence trail across clouds and self-hosted**, which is what sbx is.
 
+## Three enterprise use cases
+
+Assumption: "bots" means bot and assistant platforms the company buys (Microsoft Copilot Studio, Amazon Lex, Slack or Teams bots), grouped with Amazon Quick agents because they are SaaS: they run in the vendor's cloud, not ours.
+
+| Use case | Can it run *in* sbx? | What sbx does for it | Fit |
+|---|---|---|---|
+| 1. App agents (customer- or employee-facing agents built by product teams) | Yes, if built in-house; or they stay on AgentCore / Agent Platform | Promotion gate (G0-G5), red-team, browser, gateway | Strong for agents not tied to one cloud; gate-only for agents already on AgentCore/Vertex |
+| 2. Development agents (Kiro, Claude Code, Claude Agent SDK) | Yes. Kiro CLI and Claude Code run headless in a container; Claude Managed Agents can run tool execution on a self-hosted sandbox | Gives each coding agent a per-task sandbox on our network with our egress rules, secrets injection and audit | **Strongest case** |
+| 3. SaaS agents (Amazon Quick agents, bot platforms) | No. The agent loop runs in the vendor's service | Governs what they *touch*: their MCP tools and browser actions are served from sbx through the gateway | Partial: tool and data plane only |
+
+### 1. App agents
+
+*Scenario:* a claims team builds a document-triage agent on the Claude Agent SDK and a vendor ships a support agent as a container. Neither belongs to an AgentCore or Vertex project. Both enter sbx, pass schema, evals, the 18-attack suite and the Webvoy prompt-injection set, then promote to EKS prod. A third team's agent, already on AgentCore, runs the same G0-G2 gate in CI from its bundle and then promotes on AgentCore as before.
+
+*Why Agent Sandbox / Substrate here:* `kubernetes-sigs/agent-sandbox` gives a standard, vendor-neutral object for "one isolated, stateful pod per agent or session" with warm pools and gVisor/Kata, on any Kubernetes. Substrate adds suspend/resume for long-horizon agents (hours, pauses for humans) so idle agents cost little. *Where it loses:* for an agent already happy on AgentCore Runtime, moving it buys nothing; keep it there and use sbx only as the gate.
+
+### 2. Development agents (Kiro, Claude Code, Claude Agent SDK)
+
+*Facts:* Kiro's autonomous agent and cloud sessions run in a **Kiro-managed sandbox** in us-east-1 or eu-central-1; admins can connect them to a VPC, but the public docs we read do not offer bring-your-own sandbox. Kiro CLI also runs in a local container (Docker Sandboxes lists it). Anthropic's Agent SDK hosting guide runs the SDK as a long-lived process in a container, and Claude Managed Agents now support **self-hosted sandboxes** (beta: the agent loop stays at Anthropic, tool execution runs on infrastructure you control) and MCP tunnels (preview).
+
+*Scenario:* 200 developers use Kiro and Claude Code. Today each agent runs on a laptop with the developer's own credentials and open internet. With sbx, a developer (or CI) starts a coding-agent task; sbx claims a sandbox from the warm pool with the repo cloned, no long-lived secrets, LLM calls through the AI gateway with the developer as `on_behalf_of`, egress limited to package registries and Git, and the run recorded. Claude Managed Agents point their self-hosted sandbox at sbx, so tool execution happens on our network. Kiro web/cloud sessions stay in Kiro's sandbox (VPC-connected) until it supports a self-hosted backend; Kiro CLI runs in sbx today.
+
+*Why this beats the alternatives:* laptops have no isolation and no central audit; vendor sandboxes (Kiro cloud, E2B, Daytona, Modal) keep code and secrets outside our network; AgentCore Runtime is built for deployed agents, not an IDE-driven coding loop per developer. *Where it loses:* developer experience. If starting a sandboxed run is slower than running locally, developers will skip it; the warm pool and a one-command start are required.
+
+### 3. Amazon Quick agents and bot platforms
+
+*Facts:* Amazon Quick agents, flows and automations run inside the Quick service. Quick connects to **remote MCP servers only**, including private ones over a VPC connection; admins must turn on each discovered tool; automated workflows use service-level credentials, not the user's; and AWS states that the service "does not evaluate the trustworthiness of a third-party MCP server". Logging is CloudTrail plus vended chat logs, with no built-in real-time alerting.
+
+*Scenario:* finance builds a Quick flow that reads invoices and updates the ERP; HR has a Copilot Studio bot. sbx cannot host either. Instead, the ERP and HR tools they call are MCP servers **hosted in sbx behind the AI gateway**, reached by Quick over a VPC connection. Each call is authenticated, rate-limited, logged with the calling agent, and risky writes go to approval. Web tasks they need use the Webvoy broker as an MCP tool. Their own runtime stays governed by Quick's controls (deny-by-default capabilities, human-in-the-loop task center).
+
+*Why sbx here:* it closes the gap AWS itself names: someone has to vet and run the MCP servers and watch the actions. *Where it loses:* it cannot see inside the Quick or bot runtime (prompts, reasoning); that stays with the vendor's logs.
+
+### Why Agent Sandbox + Substrate and not the others
+
+| Option | Good at | Why not the sbx core |
+|---|---|---|
+| AgentCore Runtime / Browser | managed, per-session isolation, recording | AWS-only; agent must be deployed there; no hosting of third-party coding agents or self-hosted models on our kernel |
+| Google Agent Platform sandbox / GKE Agent Sandbox | gVisor, strong defaults | Agent Platform is GCP-only; GKE Agent Sandbox *is* the same upstream project we use, so we keep that part |
+| E2B, Daytona, Modal, Browserbase | fast start, great DX | SaaS: code, data and secrets leave our network; fine for low-risk dev, not for regulated data |
+| Plain Kubernetes Deployments | familiar | no per-session lifecycle, warm pools, suspend/resume or sandbox runtime by default |
+| **k8s Agent Sandbox + Substrate (+ OpenShell policy)** | open, any cloud or on-prem, per-session pods, warm pools, gVisor, suspend/resume, our egress and identity | we run it; that is the cost |
+
 ## Decisions
 
 | # | Decision |
@@ -70,6 +112,7 @@ gap none of them fills for a multi-cloud enterprise is **one promotion policy an
 | S3 | Third-party, open-source, self-hosted-model, and long-horizon agents run *on* sbx through staging, then promote to EKS prod or to a managed runtime. |
 | S4 | All runtimes route LLM/MCP through the one AI gateway (PrivateLink / PSC for managed runtimes), so governance is the same everywhere. |
 | S5 | **Re-check every 6 months**: if AgentCore / Agent Platform / Agent 365 can enforce our gates and export evidence across clouds, shrink sbx to the hostile-agent runtime only. |
+| S6 | Development agents (Kiro CLI, Claude Code, Agent SDK, Claude Managed Agents self-hosted sandboxes) are the **first production use case** for sbx; SaaS agents (Quick, bot platforms) are governed through sbx-hosted MCP tools and the browser broker, not hosted. |
 
 ## Who would use sbx and why (one line each)
 
@@ -77,3 +120,5 @@ gap none of them fills for a multi-cloud enterprise is **one promotion policy an
 - **A team on AgentCore**: runs the same eval/red-team gate in CI; no change to their runtime.
 - **A team adopting an open-source or vendor agent**: the only approved place to run it before it is vetted.
 - **Platform team**: one policy language, one gateway, one dashboard.
+
+Use-case sources: [Kiro cloud sessions](https://kiro.dev/docs/cloud-sessions/), [Kiro autonomous agent](https://kiro.dev/blog/introducing-kiro-autonomous-agent/), [Docker Sandboxes: Kiro](https://docs.docker.com/ai/sandboxes/agents/kiro/), [Agent SDK hosting](https://code.claude.com/docs/en/agent-sdk/hosting), [Claude Managed Agents self-hosted sandboxes](https://claude.com/blog/claude-managed-agents-updates), [AWS Quick AI and agent security](https://docs.aws.amazon.com/quick/latest/userguide/sec-agentic-security.html), [Kubernetes Agent Sandbox](https://kubernetes.io/blog/2026/03/20/running-agents-on-kubernetes-with-agent-sandbox).
