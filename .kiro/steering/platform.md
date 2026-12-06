@@ -9,7 +9,7 @@ Roles
   is wrong or blocked, stop, report it, and propose the smallest fix in the report.
 - The owner creates cloud access, approves anything that costs money, anything public, and every promotion PR.
 
-The plan: docs/PLATFORM-PLAN.md. The task list you execute: .kiro/specs/agent-platform-e2e/tasks.md (do tasks in order,
+Start here: docs/KIRO-CONTEXT.md (mission, what to capture, run order, decision rules). The plan: docs/PLATFORM-PLAN.md. The task list you execute: .kiro/specs/agent-platform-e2e/tasks.md (do tasks in order,
 tick each box only after its check passes). Laptop steps: docs/LAPTOP-RUNBOOK.md.
 
 Repos (clone side by side in ~/labs): agent-promotion-lab (this, umbrella), openshell-eks-lab, agent-substrate-lab, inference-lab.

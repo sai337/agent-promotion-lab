@@ -1,0 +1,44 @@
+name: zone-chart
+# The sbx-zone Helm chart: lint and render on every change, then prove the guardrails on
+# kind + Calico (default-deny egress, gateway and browser only, no metadata, no API, PSA restricted).
+on:
+  push:
+    branches: [main]
+    paths: [charts/**, e2e/zone-smoke.sh, e2e/kind-zone.yaml, .github/workflows/zone-chart.yml]
+  pull_request:
+    paths: [charts/**, e2e/zone-smoke.sh, e2e/kind-zone.yaml, .github/workflows/zone-chart.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  zone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CALICO_VERSION: v3.30.3   # same pin as openshell-eks-lab/versions.env
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Lint and render
+        run: |
+          helm lint charts/sbx-zone
+          helm lint charts/sbx-zone -f charts/sbx-zone/values-kind.yaml
+          helm template z charts/sbx-zone -n zone-sbx -f charts/sbx-zone/values-kind.yaml > /tmp/zone.yaml
+      - uses: helm/kind-action@v1.12.0
+        with:
+          cluster_name: zone
+          config: e2e/kind-zone.yaml
+          wait: 0s
+      - name: Calico (enforces egress NetworkPolicy)
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/projectcalico/calico/$CALICO_VERSION/manifests/calico.yaml" \
+            | sed 's@192.168.0.0/16@10.244.0.0/16@g' | kubectl apply -f -
+          kubectl -n kube-system rollout status daemonset/calico-node --timeout=300s
+          kubectl wait nodes --all --for=condition=Ready --timeout=180s
+      - name: Guardrail smoke test
+        run: bash e2e/zone-smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zone-smoke
+          path: .work/zone-smoke/

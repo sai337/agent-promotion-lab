@@ -1,0 +1,3 @@
+Zone {{ .Values.zone }} guardrails are installed in namespace {{ .Release.Namespace }}.
+Agents here can reach only: DNS{{ if .Values.egress.aiGateway.enabled }}, the AI gateway ({{ .Values.egress.aiGateway.namespace }}){{ end }}{{ if .Values.egress.browser.enabled }}, the browser service ({{ .Values.egress.browser.namespace }}){{ end }}.
+Prove it: bash e2e/zone-smoke.sh (needs a CNI that enforces egress NetworkPolicy, e.g. Calico on kind).

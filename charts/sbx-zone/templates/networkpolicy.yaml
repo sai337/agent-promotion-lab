@@ -1,0 +1,65 @@
+# Default deny: no ingress, no egress, for every pod in the zone.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: zone-default-deny
+  labels:
+    {{- include "sbx-zone.labels" . | nindent 4 }}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+# The only ways out: DNS, the AI gateway, the shared browser service, and reviewed extras.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: zone-allowed-egress
+  labels:
+    {{- include "sbx-zone.labels" . | nindent 4 }}
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    {{- with .Values.egress.dns }}
+    {{- if .enabled }}
+    - to:
+        {{- include "sbx-zone.peer" . | nindent 8 }}
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+    {{- end }}
+    {{- end }}
+    {{- range $name := list "aiGateway" "browser" }}
+    {{- with index $.Values.egress $name }}
+    {{- if .enabled }}
+    - to:
+        {{- include "sbx-zone.peer" . | nindent 8 }}
+      ports:
+        {{- range .ports }}
+        - { protocol: TCP, port: {{ . }} }
+        {{- end }}
+    {{- end }}
+    {{- end }}
+    {{- end }}
+    {{- with .Values.egress.extra }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+{{- with .Values.ingressFromNamespaces }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: zone-allowed-ingress
+  labels:
+    {{- include "sbx-zone.labels" $ | nindent 4 }}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        {{- range . }}
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ . }}
+        {{- end }}
+{{- end }}
