@@ -1,0 +1,61 @@
+# One release per zone: helm install sbx-zone charts/sbx-zone -n zone-sbx --create-namespace --set zone=sbx
+zone: sbx
+# Data class ceiling for the zone (matches config/platform*.yaml zoneDataClasses).
+dataClass: internal
+owner: platform
+
+namespace:
+  # Pod Security Admission level enforced on the zone namespace.
+  podSecurity: restricted
+  # Set false when the namespace is created outside the chart (helm --create-namespace still works).
+  manage: false
+
+# The only egress paths an agent pod gets. Everything else is denied.
+# Design: docs/BROWSER-GOVERNANCE.md D9 - an agent sandbox reaches exactly one thing, the AI gateway;
+# it reaches the browser (Webvoy broker) as an MCP tool *through* the gateway.
+egress:
+  dns:
+    enabled: true
+    namespace: kube-system
+    podLabels: { k8s-app: kube-dns }
+  aiGateway:
+    enabled: true
+    namespace: tools
+    podLabels: { app.kubernetes.io/name: ai-gateway }
+    ports: [8080]
+  # Direct path to the Webvoy broker. Off by design (D9); only for a reviewed exception.
+  browser:
+    enabled: false
+    namespace: tools
+    podLabels: { app.kubernetes.io/name: webvoy }
+    ports: [8080]
+  # Extra, reviewed egress rules (raw NetworkPolicy egress entries). Keep empty in sbx.
+  extra: []
+
+# Agents in this zone accept no inbound traffic except from these namespaces (e.g. the gateway calling back).
+ingressFromNamespaces: []
+
+quota:
+  enabled: true
+  hard:
+    pods: "40"
+    requests.cpu: "8"
+    requests.memory: 16Gi
+    limits.cpu: "16"
+    limits.memory: 32Gi
+    services.loadbalancers: "0"
+    services.nodeports: "0"
+
+limitRange:
+  enabled: true
+  default: { cpu: 500m, memory: 512Mi }
+  defaultRequest: { cpu: 100m, memory: 128Mi }
+  max: { cpu: "2", memory: 4Gi }
+
+# One ServiceAccount per agent: the identity the AI gateway and audit trail see.
+# The API token is never auto-mounted; agents get a projected, audience-bound token instead
+# (audience aiGateway.tokenAudience, short TTL) by mounting it in their pod spec.
+agents: []
+#  - name: package-advisor
+#    owner: team-a
+tokenAudience: ai-gateway

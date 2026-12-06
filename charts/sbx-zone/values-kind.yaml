@@ -1,0 +1,6 @@
+# kind POC: the smoke test creates the namespace and a stand-in gateway and browser.
+namespace:
+  manage: true
+agents:
+  - name: smoke
+    owner: platform

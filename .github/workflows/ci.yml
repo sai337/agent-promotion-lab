@@ -25,4 +25,4 @@ jobs:
           git clone -q --depth 1 https://github.com/sai337/openshell-eks-lab /tmp/oslab
           pip install -q -e /tmp/oslab
           oslab lint '/tmp/os-*.yaml'
-      - run: shellcheck e2e/*.sh
+      - run: shellcheck e2e/*.sh scripts/*.sh

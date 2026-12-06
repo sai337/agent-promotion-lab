@@ -18,8 +18,12 @@ BASE=examples/package-advisor/agent-v1.0.0.yaml
 P=(--platform config/platform-kind.yaml)
 ctl() { python3 -m agentctl.cli "${P[@]}" "$@"; }
 log() { printf '\n==> %s\n' "$*"; }
-# kubectl port-forward degrades on long runs; refresh it before each phase.
+# kubectl port-forward degrades on long runs; refresh it before each phase. openshell-eks-lab's
+# e2e/port-forward.sh keeps it in a restart loop; the inline fallback is for older checkouts.
 pf() {
+  if [ -f "$LAB/e2e/port-forward.sh" ]; then
+    OSLAB_WORK="$LAB/.work" bash "$LAB/e2e/port-forward.sh" start; return
+  fi
   [ -f "$LAB/.work/port-forward.pid" ] && kill "$(cat "$LAB/.work/port-forward.pid")" 2>/dev/null || true
   nohup kubectl -n openshell port-forward svc/openshell "${OSLAB_PORT:-18080}:8080" >"$LAB/.work/port-forward.log" 2>&1 &
   echo $! > "$LAB/.work/port-forward.pid"

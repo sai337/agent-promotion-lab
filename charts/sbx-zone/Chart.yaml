@@ -1,0 +1,6 @@
+apiVersion: v2
+name: sbx-zone
+description: Guardrail baseline for one agent zone (sbx, staging, canary, prod) - namespace, default-deny egress, gateway-only egress (docs/BROWSER-GOVERNANCE.md D9), quotas, per-agent identities.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

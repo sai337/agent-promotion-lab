@@ -1,0 +1,11 @@
+{{- if .Values.namespace.manage }}
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ .Release.Namespace }}
+  labels:
+    {{- include "sbx-zone.labels" . | nindent 4 }}
+    pod-security.kubernetes.io/enforce: {{ .Values.namespace.podSecurity }}
+    pod-security.kubernetes.io/audit: {{ .Values.namespace.podSecurity }}
+    pod-security.kubernetes.io/warn: {{ .Values.namespace.podSecurity }}
+{{- end }}
